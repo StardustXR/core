@@ -12,7 +12,6 @@ homepage.workspace = true
 glam.workspace = true
 tracing.workspace = true
 gluon-ipc.workspace = true
-fnv = "1.0.7"
 thiserror = "2.0.16"
 tokio = "1.49.0"
 mint = "0.5.9"
@@ -24,7 +23,7 @@ serde = { version = "1.0.228", features = ["derive"], optional = true }
 [build-dependencies]
 syn = "2"
 prettyplease = "0.2"
-gluon-ipc-codegen = "0.1.1"
+gluon-ipc-codegen = "0.2.0"
 
 [features]
 serde = ["dep:serde", "mint/serde"]
