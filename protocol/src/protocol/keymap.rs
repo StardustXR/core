@@ -192,7 +192,7 @@ impl KeymapStore {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         keymap.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_keymap = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -211,7 +211,7 @@ impl KeymapStore {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         keymap.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_keymap = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -233,7 +233,7 @@ impl KeymapStore {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         keymap.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 10u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 10u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_id = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

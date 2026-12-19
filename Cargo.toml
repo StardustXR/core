@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["fusion", "protocol"]
-package.version = "0.53.0-rc.2"
+package.version = "0.53.0"
 package.repository = "https://github.com/StardustXR/core/"
 package.homepage = "https://stardustxr.org"
 package.license = "MIT"
@@ -9,5 +9,5 @@ package.license = "MIT"
 [workspace.dependencies]
 glam = { version = "0.33.7", features = ["mint"] }
 tracing = "0.1.44"
-gluon-ipc = { version = "0.2.0", features = ["tracing"] }
-stardust-xr-protocol = { version = "0.53.0-rc.2", path = "./protocol" }
+gluon-ipc = { version = "0.3.0", features = ["tracing"] }
+stardust-xr-protocol = { version = "0.53.0", path = "./protocol" }

@@ -582,7 +582,7 @@ impl ModelInterface {
         drop(gluon_ret);
         spatial.write(&mut gluon_builder)?;
         model.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_model = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -772,7 +772,7 @@ impl Model {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         path.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_part = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(interface = "Model", method = "get_part", ? __ret_part, "←");
@@ -784,7 +784,7 @@ impl Model {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_parts = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -999,7 +999,7 @@ impl ModelPart {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_path = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1015,7 +1015,7 @@ impl ModelPart {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1040,7 +1040,7 @@ impl ModelPart {
         drop(gluon_ret);
         parameter_name.write(&mut gluon_builder)?;
         value.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 10u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 10u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_error = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

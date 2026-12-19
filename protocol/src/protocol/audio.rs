@@ -236,7 +236,7 @@ impl AudioInterface {
         drop(gluon_ret);
         spatial.write(&mut gluon_builder)?;
         sound.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_sound = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

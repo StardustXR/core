@@ -1338,7 +1338,7 @@ impl DmatexInterface {
         array_layers.write(&mut gluon_builder)?;
         planes.write(&mut gluon_builder)?;
         timeline_syncobj_fd.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_dmatex = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1361,7 +1361,7 @@ impl DmatexInterface {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         render_node.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_formats = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1378,7 +1378,7 @@ impl DmatexInterface {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 10u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 10u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_drm_render_node_id = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1683,7 +1683,7 @@ impl DmatexSubmitRelease {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_release_point = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

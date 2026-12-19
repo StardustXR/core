@@ -1052,7 +1052,7 @@ This is considered static and should not change after handler creation.*/
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1069,7 +1069,7 @@ This is considered static and should not change after handler creation.*/
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_field = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1468,7 +1468,7 @@ impl InputMethod {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         handler.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_capture = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1495,7 +1495,7 @@ Should return None when the InputMethod is captured by another InputHandler.*/
         drop(gluon_ret);
         handler.write(&mut gluon_builder)?;
         time.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_data = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

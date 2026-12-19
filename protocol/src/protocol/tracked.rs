@@ -72,7 +72,7 @@ impl Tracked {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         handler.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         let __ret_guard = gluon_ipc::Convertable::read(&mut reader)?;
@@ -99,7 +99,7 @@ impl Tracked {
         drop(gluon_ret);
         at.write(&mut gluon_builder)?;
         relative_to.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_pose = gluon_ipc::Convertable::read(&mut reader)?;
         let __ret_tracked = gluon_ipc::Convertable::read(&mut reader)?;

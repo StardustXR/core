@@ -70,7 +70,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -86,7 +86,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -103,7 +103,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 10u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 10u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -119,7 +119,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 11u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 11u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -135,7 +135,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 12u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 12u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -151,7 +151,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 13u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 13u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -167,7 +167,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 14u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 14u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -183,7 +183,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 15u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 15u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -199,7 +199,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 16u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 16u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_interface = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -215,7 +215,7 @@ impl Server {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 17u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 17u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_interface = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -240,7 +240,7 @@ When launching a new client, set the environment variable `STARDUST_STARTUP_TOKE
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         root.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 18u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 18u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_token = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -855,7 +855,7 @@ impl ServerInterface {
         client.write(&mut gluon_builder)?;
         startup_token.write(&mut gluon_builder)?;
         resource_prefixes.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_server = gluon_ipc::Convertable::read(&mut reader)?;
         let __ret_root = gluon_ipc::Convertable::read(&mut reader)?;
@@ -879,7 +879,7 @@ impl ServerInterface {
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         startup_token.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_spatial_ref = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

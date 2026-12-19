@@ -23,7 +23,7 @@ serde = { version = "1.0.228", features = ["derive"], optional = true }
 [build-dependencies]
 syn = "2"
 prettyplease = "0.2"
-gluon-ipc-codegen = "0.2.0"
+gluon-ipc-codegen = "0.3.0"
 
 [features]
 serde = ["dep:serde", "mint/serde"]

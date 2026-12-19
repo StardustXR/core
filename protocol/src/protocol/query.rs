@@ -321,7 +321,7 @@ impl QueryableObject {
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_id = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(interface = "QueryableObject", method = "id", ? __ret_id, "←");
@@ -350,7 +350,7 @@ never that someone revoked it.*/
         drop(gluon_ret);
         interface.write(&mut gluon_builder)?;
         interface_id.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_advertisement = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -721,7 +721,7 @@ impl QueryInterface {
         drop(gluon_ret);
         spatial.write(&mut gluon_builder)?;
         field.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_queryable = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

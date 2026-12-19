@@ -197,7 +197,7 @@ Returns None if the sky texture is already set.*/
         drop(gluon_ret);
         tex.write(&mut gluon_builder)?;
         opaque.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_guard = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -220,7 +220,7 @@ Returns None if the sky lighting is already set.*/
         gluon_builder.write_ref(&gluon_ret)?;
         drop(gluon_ret);
         tex.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 9u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_guard = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(

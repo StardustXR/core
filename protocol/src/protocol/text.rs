@@ -560,7 +560,7 @@ impl TextInterface {
         spatial.write(&mut gluon_builder)?;
         text.write(&mut gluon_builder)?;
         style.write(&mut gluon_builder)?;
-        gluon_ipc::transact(&self.obj, 8u32, gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 8u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_text = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
