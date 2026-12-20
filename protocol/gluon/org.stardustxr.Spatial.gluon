@@ -29,8 +29,6 @@ interface Spatial {
 	/// Get the spatial ref for this spatial object.
 	spatial_ref() -> (spatial: Ref<SpatialRef>)
 
-	/// Get the bounding box of this spatial and its children relative to itself
-	get_local_bounding_box() -> (bounding_box: BoundingBox)
 	/// Get the bounding box of this spatial and its children relative to another spatial.
 	get_relative_bounding_box(relative_to: Ref<SpatialRef>) -> (bounding_box: Result<BoundingBox, types::CreateError>)
 
@@ -39,22 +37,17 @@ interface Spatial {
 	/// Get the transform of this spatial object.
 	get_relative_transform(relative_to: Ref<SpatialRef>) -> (transform: Result<Transform, types::CreateError>)
 
-	/// Sets the parent of this spatial object, keeping the local transform.
-	/// It will silently error and not set the spatial parent if it is to a child of itself.
-	set_parent(parent: Ref<SpatialRef>)
-	/// Sets the parent of this spatial object, keeping its position in space.
-	/// It will silently error and not set the spatial parent if it is to a child of itself.
-	set_parent_in_place(parent: Ref<SpatialRef>)
-
-	/// Set the transform of this spatial relative to its spatial parent.
-	set_local_transform(transform: PartialTransform)
 	/// Set the transform of this spatial relative to another spatial.
 	set_relative_transform(relative_to: Ref<SpatialRef>, transform: PartialTransform)
+
+	/// Sets the parent of this spatial object, keeping its position in space. If set to none this spatial will be floating and keep its position in the world.
+	/// It will silently error and not set the spatial parent if it is to a child of itself.
+	set_parent(parent: Option<Ref<SpatialRef>>)
 }
 
 /// Root interface for spatial operations.
 interface SpatialInterface {
-	/// Create a new spatial object.
+	/// Create a new spatial object. It starts out parented to something but you can make it floating by setting the parent later.
 	create_spatial(parent: Ref<SpatialRef>, transform: Transform) -> (spatial: Result<CreatedSpatial, types::CreateError>)
 
 	/// Get the relative bounding box of a spatial object relative to another spatial.
@@ -66,7 +59,7 @@ interface SpatialInterface {
 
 /// Struct returned by SpatialInterface::create_spatial so it can have proper errors
 struct CreatedSpatial {
-    spatial: Ref<Spatial>, 
+    spatial: Ref<Spatial>,
     spatial_ref: Ref<SpatialRef>
 }
 /// Error returned when getting information from a SpatialRef
