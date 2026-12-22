@@ -21,9 +21,10 @@ async fn main() {
 		.await
 		.unwrap();
 
-	let (gyro_spatial, _) = Spatial::new(&client, &root, Transform::IDENTITY)
-		.await
-		.unwrap();
+	let (gyro_spatial, gyro_spatial_ref) =
+		Spatial::new(&client, &root.spatial_ref, Transform::IDENTITY)
+			.await
+			.unwrap();
 	let gyro = Model::new(
 		&client,
 		&gyro_spatial,
@@ -87,16 +88,28 @@ async fn main() {
 		.unwrap();
 		use stardust_xr_fusion::spatial::PartialTransform as PartTransform;
 		gem_spatial
-			.set_local_transform(PartTransform::from_rotation(Quat::from_rotation_y(elapsed)))
+			.set_transform(
+				gyro_spatial_ref.clone(),
+				PartTransform::from_rotation(Quat::from_rotation_y(elapsed)),
+			)
 			.unwrap();
 		ring_inner_spatial
-			.set_local_transform(PartTransform::from_rotation(Quat::from_rotation_x(elapsed)))
+			.set_transform(
+				ring_middle_spatial.spatial_ref().await.unwrap(),
+				PartTransform::from_rotation(Quat::from_rotation_x(elapsed)),
+			)
 			.unwrap();
 		ring_middle_spatial
-			.set_local_transform(PartTransform::from_rotation(Quat::from_rotation_z(elapsed)))
+			.set_transform(
+				ring_outer_spatial.spatial_ref().await.unwrap(),
+				PartTransform::from_rotation(Quat::from_rotation_z(elapsed)),
+			)
 			.unwrap();
 		ring_outer_spatial
-			.set_local_transform(PartTransform::from_rotation(Quat::from_rotation_x(elapsed)))
+			.set_transform(
+				gyro_spatial_ref.clone(),
+				PartTransform::from_rotation(Quat::from_rotation_x(elapsed)),
+			)
 			.unwrap();
 	}
 }

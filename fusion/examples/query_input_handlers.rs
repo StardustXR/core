@@ -1,7 +1,4 @@
-use std::{collections::HashMap, sync::Arc, vec};
-
 use gluon_ipc::{Handler, RefExt};
-use parking_lot::Mutex;
 use stardust_xr_fusion::{
 	client::Client,
 	drawable::LinesExt,
@@ -17,6 +14,11 @@ use stardust_xr_protocol::{
 	lines::{Line, LinePoint, Lines},
 	query::{InterfaceDependency, QueriedInterface},
 };
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	vec,
+};
 use tokio::sync::broadcast::error::RecvError;
 use tracing::warn;
 
@@ -26,9 +28,14 @@ async fn main() {
 	let (client, root) = Client::connect(&[&project_local_resources!("res")])
 		.await
 		.unwrap();
-	let (spatial, _) = Spatial::new(&client, &root, Transform::from_translation([0.0, 0.1, 0.0]))
-		.await
-		.unwrap();
+
+	let (spatial, _) = Spatial::new(
+		&client,
+		&root.spatial_ref,
+		Transform::from_translation([0.0, 0.1, 0.0]),
+	)
+	.await
+	.unwrap();
 
 	let handlers: Arc<Mutex<HashMap<QueryableId, SpatialRef>>> =
 		Arc::new(Mutex::new(HashMap::new()));
@@ -45,7 +52,7 @@ async fn main() {
 				id: InputHandler::QUERY_INTERFACE.into(),
 				optional: false,
 			}],
-			reference_spatial: root.clone(),
+			reference_spatial: root.spatial_ref.clone(),
 			points: vec![Point {
 				point: [0.0; 3].into(),
 				margin: 10000.0,
@@ -68,12 +75,13 @@ async fn main() {
 			Err(RecvError::Closed) => break,
 		}
 
-		let handler_spatials: Vec<SpatialRef> = handlers.lock().values().cloned().collect();
+		let handler_spatials: Vec<SpatialRef> =
+			handlers.lock().unwrap().values().cloned().collect();
 		let mut drawn_lines = Vec::new();
 		for handler_spatial in handler_spatials {
 			let Ok(Ok(transform)) = client
 				.spatial_interface()
-				.get_relative_transform(spatial_ref.clone(), handler_spatial)
+				.get_transform(spatial_ref.clone(), handler_spatial)
 				.await
 			else {
 				continue;
@@ -114,7 +122,7 @@ impl PointsQueryHandlerHandler for Querier {
 		_interfaces: Vec<QueriedInterface>,
 		_sample: FieldSample,
 	) {
-		self.handlers.lock().insert(obj, spatial);
+		self.handlers.lock().unwrap().insert(obj, spatial);
 	}
 
 	async fn interfaces_changed(
@@ -127,6 +135,6 @@ impl PointsQueryHandlerHandler for Querier {
 	async fn moved(&self, _ctx: gluon_ipc::Context, _obj: QueryableId, _sample: FieldSample) {}
 
 	async fn left(&self, _ctx: gluon_ipc::Context, obj: QueryableId) {
-		self.handlers.lock().remove(&obj);
+		self.handlers.lock().unwrap().remove(&obj);
 	}
 }

@@ -20,9 +20,10 @@ async fn main() {
 		.await
 		.unwrap();
 
-	let (handler_spatial, handler_spatial_ref) = Spatial::new(&client, &root, Transform::IDENTITY)
-		.await
-		.unwrap();
+	let (handler_spatial, handler_spatial_ref) =
+		Spatial::new(&client, &root.spatial_ref, Transform::IDENTITY)
+			.await
+			.unwrap();
 	let (field_spatial, _) = Spatial::new(&client, &handler_spatial_ref, Transform::IDENTITY)
 		.await
 		.unwrap();
