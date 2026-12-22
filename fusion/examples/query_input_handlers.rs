@@ -28,11 +28,10 @@ async fn main() {
 	let (client, root) = Client::connect(&[&project_local_resources!("res")])
 		.await
 		.unwrap();
-	let root_ref = root.spatial_ref().await.unwrap();
 
 	let (spatial, _) = Spatial::new(
 		&client,
-		&root_ref,
+		&root.spatial_ref,
 		Transform::from_translation([0.0, 0.1, 0.0]),
 	)
 	.await
@@ -53,7 +52,7 @@ async fn main() {
 				id: InputHandler::QUERY_INTERFACE.into(),
 				optional: false,
 			}],
-			reference_spatial: root_ref.clone(),
+			reference_spatial: root.spatial_ref.clone(),
 			points: vec![Point {
 				point: [0.0; 3].into(),
 				margin: 10000.0,

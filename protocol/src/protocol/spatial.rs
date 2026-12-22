@@ -1100,6 +1100,36 @@ impl SpatialInterface {
         );
         Ok(__ret_spatial)
     }
+    ///Create a new spatial object. It starts out floating.
+    pub async fn create_spatial_floating(
+        &self,
+        relative_to: impl Into<SpatialRef>,
+        transform: impl Into<Transform>,
+    ) -> Result<
+        Result<CreatedSpatial, super::types::CreateError>,
+        gluon_ipc::SendError,
+    > {
+        let relative_to: SpatialRef = relative_to.into();
+        let transform: Transform = transform.into();
+        tracing::trace!(
+            interface = "SpatialInterface", method = "create_spatial_floating", ?
+            relative_to, ? transform, "→"
+        );
+        let mut gluon_builder = gluon_ipc::DataBuilder::new();
+        let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
+        gluon_builder.write_ref(&gluon_ret)?;
+        drop(gluon_ret);
+        relative_to.write(&mut gluon_builder)?;
+        transform.write(&mut gluon_builder)?;
+        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
+        let mut reader = gluon_recv.recv().await?;
+        let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
+        tracing::trace!(
+            interface = "SpatialInterface", method = "create_spatial_floating", ?
+            __ret_spatial, "←"
+        );
+        Ok(__ret_spatial)
+    }
     ///Get the relative bounding box of a spatial object relative to another spatial.
     pub async fn get_bounding_box(
         &self,
@@ -1118,7 +1148,7 @@ impl SpatialInterface {
         drop(gluon_ret);
         relative_to.write(&mut gluon_builder)?;
         spatial.write(&mut gluon_builder)?;
-        gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
+        gluon_ipc::transact_async(&self.obj, 10u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_bounding_box = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1145,7 +1175,7 @@ impl SpatialInterface {
         drop(gluon_ret);
         relative_to.write(&mut gluon_builder)?;
         spatial.write(&mut gluon_builder)?;
-        gluon_ipc::transact_async(&self.obj, 10u32, gluon_builder).await?;
+        gluon_ipc::transact_async(&self.obj, 11u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
         let __ret_transform = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
@@ -1206,6 +1236,30 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
             let spatial = self.create_spatial(_ctx, parent, transform).await;
+            reply.send(spatial)
+        }
+    }
+    ///Create a new spatial object. It starts out floating.
+    fn create_spatial_floating(
+        &self,
+        _ctx: gluon_ipc::Context,
+        relative_to: SpatialRef,
+        transform: Transform,
+    ) -> impl Future<
+        Output = Result<CreatedSpatial, super::types::CreateError>,
+    > + Send + Sync;
+    ///Dispatched instead of [`Self::create_spatial_floating`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `create_spatial_floating` and sends the result through `reply`. Override this method instead of `create_spatial_floating` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
+    fn create_spatial_floating_oneway(
+        &self,
+        _ctx: gluon_ipc::Context,
+        relative_to: SpatialRef,
+        transform: Transform,
+        reply: gluon_ipc::ReplySender<Result<CreatedSpatial, super::types::CreateError>>,
+    ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
+        async move {
+            let spatial = self
+                .create_spatial_floating(_ctx, relative_to, transform)
+                .await;
             reply.send(spatial)
         }
     }
@@ -1293,6 +1347,45 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                     let param_relative_to = gluon_ipc::Convertable::read(
                         &mut gluon_data,
                     )?;
+                    let param_transform = gluon_ipc::Convertable::read(&mut gluon_data)?;
+                    tracing::trace!(
+                        interface = "SpatialInterface", method =
+                        "create_spatial_floating", ? param_relative_to, ?
+                        param_transform, "dispatching"
+                    );
+                    drop(gluon_data);
+                    let reply: gluon_ipc::ReplySender<
+                        Result<CreatedSpatial, super::types::CreateError>,
+                    > = gluon_ipc::ReplySender::new(
+                        return_callback,
+                        |spatial, gluon_out| {
+                            tracing::trace!(
+                                interface = "SpatialInterface", method =
+                                "create_spatial_floating", ? spatial, "←"
+                            );
+                            spatial.write_owned(gluon_out)?;
+                            Ok(())
+                        },
+                    );
+                    self.create_spatial_floating_oneway(
+                            ctx,
+                            param_relative_to,
+                            param_transform,
+                            reply,
+                        )
+                        .instrument(
+                            tracing::trace_span!(
+                                "dispatching", interface = "SpatialInterface", method =
+                                "create_spatial_floating", method_id = 9u32
+                            ),
+                        )
+                        .await?;
+                }
+                10u32 => {
+                    let return_callback = gluon_data.read_ref()?;
+                    let param_relative_to = gluon_ipc::Convertable::read(
+                        &mut gluon_data,
+                    )?;
                     let param_spatial = gluon_ipc::Convertable::read(&mut gluon_data)?;
                     tracing::trace!(
                         interface = "SpatialInterface", method = "get_bounding_box", ?
@@ -1321,12 +1414,12 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "SpatialInterface", method =
-                                "get_bounding_box", method_id = 9u32
+                                "get_bounding_box", method_id = 10u32
                             ),
                         )
                         .await?;
                 }
-                10u32 => {
+                11u32 => {
                     let return_callback = gluon_data.read_ref()?;
                     let param_relative_to = gluon_ipc::Convertable::read(
                         &mut gluon_data,
@@ -1359,7 +1452,7 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "SpatialInterface", method =
-                                "get_transform", method_id = 10u32
+                                "get_transform", method_id = 11u32
                             ),
                         )
                         .await?;

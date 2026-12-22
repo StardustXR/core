@@ -15,7 +15,7 @@ use stardust_xr_protocol::{
 	query::QueryInterface,
 	server::{Server, ServerInterface},
 	sky::SkyInterface,
-	spatial::{Spatial, SpatialInterface, SpatialRef},
+	spatial::{CreatedSpatial, SpatialInterface},
 	spatial_query::SpatialQueryInterface,
 	text::TextInterface,
 };
@@ -47,7 +47,7 @@ pub struct Client<H: ClientHandler> {
 }
 
 impl Client<DefaultHandler> {
-	pub async fn connect(resource_prefixes: &[&Path]) -> Result<(Self, Spatial), Error> {
+	pub async fn connect(resource_prefixes: &[&Path]) -> Result<(Self, CreatedSpatial), Error> {
 		// TODO: do proper checks to make sure this is actually a server interface
 		let (handler, handler_ref) = Node::new(DefaultHandler {
 			frame_sender: broadcast::channel(8).0,
@@ -65,7 +65,7 @@ impl<H: ClientHandler> Client<H> {
 		handler: Node<H>,
 		handler_ref: Ref,
 		resource_prefixes: &[&Path],
-	) -> Result<(Client<H>, Spatial), Error> {
+	) -> Result<(Client<H>, CreatedSpatial), Error> {
 		let server_path = find_ref_file("stardust-server").ok_or(Error::NoServer)?;
 
 		let paths = resource_prefixes
@@ -115,7 +115,7 @@ impl<H: ClientHandler> Client<H> {
 		&self.server
 	}
 	/// Get a SpatialRef for a specific startup token
-	pub async fn startup_token_spatial(&self, token: impl Into<String>) -> Option<SpatialRef> {
+	pub async fn startup_token_spatial(&self, token: impl Into<String>) -> Option<CreatedSpatial> {
 		self.server_interface
 			.startup_spatial(token)
 			.await

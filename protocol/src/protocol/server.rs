@@ -840,7 +840,7 @@ impl ServerInterface {
         client: impl Into<super::client::Client>,
         startup_token: impl Into<Option<String>>,
         resource_prefixes: impl Into<Vec<String>>,
-    ) -> Result<(Server, super::spatial::Spatial), gluon_ipc::SendError> {
+    ) -> Result<(Server, super::spatial::CreatedSpatial), gluon_ipc::SendError> {
         let client: super::client::Client = client.into();
         let startup_token: Option<String> = startup_token.into();
         let resource_prefixes: Vec<String> = resource_prefixes.into();
@@ -865,10 +865,11 @@ impl ServerInterface {
         );
         Ok((__ret_server, __ret_root))
     }
+    ///Make a new spatial at the root of the startup token. Useful for other programs with permission to get the
     pub async fn startup_spatial(
         &self,
         startup_token: impl Into<String>,
-    ) -> Result<Option<super::spatial::SpatialRef>, gluon_ipc::SendError> {
+    ) -> Result<Option<super::spatial::CreatedSpatial>, gluon_ipc::SendError> {
         let startup_token: String = startup_token.into();
         tracing::trace!(
             interface = "ServerInterface", method = "startup_spatial", ? startup_token,
@@ -881,12 +882,12 @@ impl ServerInterface {
         startup_token.write(&mut gluon_builder)?;
         gluon_ipc::transact_async(&self.obj, 9u32, gluon_builder).await?;
         let mut reader = gluon_recv.recv().await?;
-        let __ret_spatial_ref = gluon_ipc::Convertable::read(&mut reader)?;
+        let __ret_spatial = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
-            interface = "ServerInterface", method = "startup_spatial", ?
-            __ret_spatial_ref, "←"
+            interface = "ServerInterface", method = "startup_spatial", ? __ret_spatial,
+            "←"
         );
-        Ok(__ret_spatial_ref)
+        Ok(__ret_spatial)
     }
     ///only use this when you know the ref leads to something implementing this interface, else the consquences are for you to find out
     pub fn from_ref(obj: gluon_ipc::Ref) -> ServerInterface {
@@ -929,7 +930,7 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         client: super::client::Client,
         startup_token: Option<String>,
         resource_prefixes: Vec<String>,
-    ) -> impl Future<Output = (Server, super::spatial::Spatial)> + Send + Sync;
+    ) -> impl Future<Output = (Server, super::spatial::CreatedSpatial)> + Send + Sync;
     ///Dispatched instead of [`Self::connect`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `connect` and sends the result through `reply`. Override this method instead of `connect` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
     fn connect_oneway(
         &self,
@@ -937,7 +938,7 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         client: super::client::Client,
         startup_token: Option<String>,
         resource_prefixes: Vec<String>,
-        reply: gluon_ipc::ReplySender<(Server, super::spatial::Spatial)>,
+        reply: gluon_ipc::ReplySender<(Server, super::spatial::CreatedSpatial)>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
             let (server, root) = self
@@ -946,21 +947,22 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
             reply.send((server, root))
         }
     }
+    ///Make a new spatial at the root of the startup token. Useful for other programs with permission to get the
     fn startup_spatial(
         &self,
         _ctx: gluon_ipc::Context,
         startup_token: String,
-    ) -> impl Future<Output = Option<super::spatial::SpatialRef>> + Send + Sync;
+    ) -> impl Future<Output = Option<super::spatial::CreatedSpatial>> + Send + Sync;
     ///Dispatched instead of [`Self::startup_spatial`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `startup_spatial` and sends the result through `reply`. Override this method instead of `startup_spatial` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
     fn startup_spatial_oneway(
         &self,
         _ctx: gluon_ipc::Context,
         startup_token: String,
-        reply: gluon_ipc::ReplySender<Option<super::spatial::SpatialRef>>,
+        reply: gluon_ipc::ReplySender<Option<super::spatial::CreatedSpatial>>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
-            let spatial_ref = self.startup_spatial(_ctx, startup_token).await;
-            reply.send(spatial_ref)
+            let spatial = self.startup_spatial(_ctx, startup_token).await;
+            reply.send(spatial)
         }
     }
     fn dispatch_one_way(
@@ -987,7 +989,7 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                     );
                     drop(gluon_data);
                     let reply: gluon_ipc::ReplySender<
-                        (Server, super::spatial::Spatial),
+                        (Server, super::spatial::CreatedSpatial),
                     > = gluon_ipc::ReplySender::new(
                         return_callback,
                         |(server, root), gluon_out| {
@@ -1026,15 +1028,15 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                     );
                     drop(gluon_data);
                     let reply: gluon_ipc::ReplySender<
-                        Option<super::spatial::SpatialRef>,
+                        Option<super::spatial::CreatedSpatial>,
                     > = gluon_ipc::ReplySender::new(
                         return_callback,
-                        |spatial_ref, gluon_out| {
+                        |spatial, gluon_out| {
                             tracing::trace!(
                                 interface = "ServerInterface", method = "startup_spatial", ?
-                                spatial_ref, "←"
+                                spatial, "←"
                             );
-                            spatial_ref.write_owned(gluon_out)?;
+                            spatial.write_owned(gluon_out)?;
                             Ok(())
                         },
                     );
