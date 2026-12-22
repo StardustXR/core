@@ -15,7 +15,7 @@ use stardust_xr_protocol::{
 	query::QueryInterface,
 	server::{Server, ServerInterface},
 	sky::SkyInterface,
-	spatial::{SpatialInterface, SpatialRef},
+	spatial::{Spatial, SpatialInterface, SpatialRef},
 	spatial_query::SpatialQueryInterface,
 	text::TextInterface,
 };
@@ -33,7 +33,6 @@ macro_rules! project_local_resources {
 pub struct Client<H: ClientHandler> {
 	handler: Node<H>,
 	server: Server,
-	root: SpatialRef,
 	server_interface: ServerInterface,
 	spatial_interface: SpatialInterface,
 	field_interface: FieldInterface,
@@ -48,7 +47,7 @@ pub struct Client<H: ClientHandler> {
 }
 
 impl Client<DefaultHandler> {
-	pub async fn connect(resource_prefixes: &[&Path]) -> Result<(Self, SpatialRef), Error> {
+	pub async fn connect(resource_prefixes: &[&Path]) -> Result<(Self, Spatial), Error> {
 		// TODO: do proper checks to make sure this is actually a server interface
 		let (handler, handler_ref) = Node::new(DefaultHandler {
 			frame_sender: broadcast::channel(8).0,
@@ -66,7 +65,7 @@ impl<H: ClientHandler> Client<H> {
 		handler: Node<H>,
 		handler_ref: Ref,
 		resource_prefixes: &[&Path],
-	) -> Result<(Client<H>, SpatialRef), Error> {
+	) -> Result<(Client<H>, Spatial), Error> {
 		let server_path = find_ref_file("stardust-server").ok_or(Error::NoServer)?;
 
 		let paths = resource_prefixes
@@ -93,7 +92,6 @@ impl<H: ClientHandler> Client<H> {
 			.await?;
 		Ok((
 			Client {
-				root: root.clone(),
 				handler,
 				spatial_interface: server.spatial_interface().await?,
 				field_interface: server.field_interface().await?,
@@ -110,11 +108,6 @@ impl<H: ClientHandler> Client<H> {
 			},
 			root,
 		))
-	}
-
-	/// The root spatial reference, positioned where the client was spawned.
-	pub fn root(&self) -> &SpatialRef {
-		&self.root
 	}
 
 	/// The server proxy for direct access to server methods.

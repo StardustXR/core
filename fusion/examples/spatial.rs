@@ -20,8 +20,9 @@ async fn main() {
 	let (client, root) = Client::connect(&[&project_local_resources!("res")])
 		.await
 		.unwrap();
+	let root_ref = root.spatial_ref().await.unwrap();
 
-	let (gyro_spatial, gyro_spatial_ref) = Spatial::new(&client, &root, Transform::IDENTITY)
+	let (gyro_spatial, gyro_spatial_ref) = Spatial::new(&client, &root_ref, Transform::IDENTITY)
 		.await
 		.unwrap();
 	let gyro = Model::new(

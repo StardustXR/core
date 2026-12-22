@@ -840,7 +840,7 @@ impl ServerInterface {
         client: impl Into<super::client::Client>,
         startup_token: impl Into<Option<String>>,
         resource_prefixes: impl Into<Vec<String>>,
-    ) -> Result<(Server, super::spatial::SpatialRef), gluon_ipc::SendError> {
+    ) -> Result<(Server, super::spatial::Spatial), gluon_ipc::SendError> {
         let client: super::client::Client = client.into();
         let startup_token: Option<String> = startup_token.into();
         let resource_prefixes: Vec<String> = resource_prefixes.into();
@@ -929,7 +929,7 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         client: super::client::Client,
         startup_token: Option<String>,
         resource_prefixes: Vec<String>,
-    ) -> impl Future<Output = (Server, super::spatial::SpatialRef)> + Send + Sync;
+    ) -> impl Future<Output = (Server, super::spatial::Spatial)> + Send + Sync;
     ///Dispatched instead of [`Self::connect`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `connect` and sends the result through `reply`. Override this method instead of `connect` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
     fn connect_oneway(
         &self,
@@ -937,7 +937,7 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         client: super::client::Client,
         startup_token: Option<String>,
         resource_prefixes: Vec<String>,
-        reply: gluon_ipc::ReplySender<(Server, super::spatial::SpatialRef)>,
+        reply: gluon_ipc::ReplySender<(Server, super::spatial::Spatial)>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
             let (server, root) = self
@@ -987,7 +987,7 @@ pub trait ServerInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                     );
                     drop(gluon_data);
                     let reply: gluon_ipc::ReplySender<
-                        (Server, super::spatial::SpatialRef),
+                        (Server, super::spatial::Spatial),
                     > = gluon_ipc::ReplySender::new(
                         return_callback,
                         |(server, root), gluon_out| {
