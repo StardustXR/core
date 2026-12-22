@@ -682,14 +682,13 @@ impl Spatial {
         Ok(__ret_spatial)
     }
     ///Get the bounding box of this spatial and its children relative to another spatial.
-    pub async fn get_relative_bounding_box(
+    pub async fn get_bounding_box(
         &self,
         relative_to: impl Into<SpatialRef>,
     ) -> Result<Result<BoundingBox, super::types::CreateError>, gluon_ipc::SendError> {
         let relative_to: SpatialRef = relative_to.into();
         tracing::trace!(
-            interface = "Spatial", method = "get_relative_bounding_box", ? relative_to,
-            "→"
+            interface = "Spatial", method = "get_bounding_box", ? relative_to, "→"
         );
         let mut gluon_builder = gluon_ipc::DataBuilder::new();
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
@@ -700,20 +699,19 @@ impl Spatial {
         let mut reader = gluon_recv.recv().await?;
         let __ret_bounding_box = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
-            interface = "Spatial", method = "get_relative_bounding_box", ?
-            __ret_bounding_box, "←"
+            interface = "Spatial", method = "get_bounding_box", ? __ret_bounding_box,
+            "←"
         );
         Ok(__ret_bounding_box)
     }
     ///Get the transform of this spatial object.
-    pub async fn get_relative_transform(
+    pub async fn get_transform(
         &self,
         relative_to: impl Into<SpatialRef>,
     ) -> Result<Result<Transform, super::types::CreateError>, gluon_ipc::SendError> {
         let relative_to: SpatialRef = relative_to.into();
         tracing::trace!(
-            interface = "Spatial", method = "get_relative_transform", ? relative_to,
-            "→"
+            interface = "Spatial", method = "get_transform", ? relative_to, "→"
         );
         let mut gluon_builder = gluon_ipc::DataBuilder::new();
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
@@ -724,13 +722,12 @@ impl Spatial {
         let mut reader = gluon_recv.recv().await?;
         let __ret_transform = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
-            interface = "Spatial", method = "get_relative_transform", ? __ret_transform,
-            "←"
+            interface = "Spatial", method = "get_transform", ? __ret_transform, "←"
         );
         Ok(__ret_transform)
     }
     ///Set the transform of this spatial relative to another spatial.
-    pub fn set_relative_transform(
+    pub fn set_transform(
         &self,
         relative_to: impl Into<SpatialRef>,
         transform: impl Into<PartialTransform>,
@@ -738,8 +735,8 @@ impl Spatial {
         let relative_to: SpatialRef = relative_to.into();
         let transform: PartialTransform = transform.into();
         tracing::trace!(
-            interface = "Spatial", method = "set_relative_transform", ? relative_to, ?
-            transform, "→"
+            interface = "Spatial", method = "set_transform", ? relative_to, ? transform,
+            "→"
         );
         let mut gluon_builder = gluon_ipc::DataBuilder::new();
         relative_to.write(&mut gluon_builder)?;
@@ -810,47 +807,47 @@ pub trait SpatialHandler: gluon_ipc::Handler + Send + Sync + 'static {
         }
     }
     ///Get the bounding box of this spatial and its children relative to another spatial.
-    fn get_relative_bounding_box(
+    fn get_bounding_box(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
     ) -> impl Future<
         Output = Result<BoundingBox, super::types::CreateError>,
     > + Send + Sync;
-    ///Dispatched instead of [`Self::get_relative_bounding_box`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_relative_bounding_box` and sends the result through `reply`. Override this method instead of `get_relative_bounding_box` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
-    fn get_relative_bounding_box_oneway(
+    ///Dispatched instead of [`Self::get_bounding_box`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_bounding_box` and sends the result through `reply`. Override this method instead of `get_bounding_box` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
+    fn get_bounding_box_oneway(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
         reply: gluon_ipc::ReplySender<Result<BoundingBox, super::types::CreateError>>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
-            let bounding_box = self.get_relative_bounding_box(_ctx, relative_to).await;
+            let bounding_box = self.get_bounding_box(_ctx, relative_to).await;
             reply.send(bounding_box)
         }
     }
     ///Get the transform of this spatial object.
-    fn get_relative_transform(
+    fn get_transform(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
     ) -> impl Future<
         Output = Result<Transform, super::types::CreateError>,
     > + Send + Sync;
-    ///Dispatched instead of [`Self::get_relative_transform`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_relative_transform` and sends the result through `reply`. Override this method instead of `get_relative_transform` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
-    fn get_relative_transform_oneway(
+    ///Dispatched instead of [`Self::get_transform`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_transform` and sends the result through `reply`. Override this method instead of `get_transform` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
+    fn get_transform_oneway(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
         reply: gluon_ipc::ReplySender<Result<Transform, super::types::CreateError>>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
-            let transform = self.get_relative_transform(_ctx, relative_to).await;
+            let transform = self.get_transform(_ctx, relative_to).await;
             reply.send(transform)
         }
     }
     ///Set the transform of this spatial relative to another spatial.
-    fn set_relative_transform(
+    fn set_transform(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
@@ -903,7 +900,7 @@ It will silently error and not set the spatial parent if it is to a child of its
                         &mut gluon_data,
                     )?;
                     tracing::trace!(
-                        interface = "Spatial", method = "get_relative_bounding_box", ?
+                        interface = "Spatial", method = "get_bounding_box", ?
                         param_relative_to, "dispatching"
                     );
                     drop(gluon_data);
@@ -913,18 +910,18 @@ It will silently error and not set the spatial parent if it is to a child of its
                         return_callback,
                         |bounding_box, gluon_out| {
                             tracing::trace!(
-                                interface = "Spatial", method = "get_relative_bounding_box",
-                                ? bounding_box, "←"
+                                interface = "Spatial", method = "get_bounding_box", ?
+                                bounding_box, "←"
                             );
                             bounding_box.write_owned(gluon_out)?;
                             Ok(())
                         },
                     );
-                    self.get_relative_bounding_box_oneway(ctx, param_relative_to, reply)
+                    self.get_bounding_box_oneway(ctx, param_relative_to, reply)
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "Spatial", method =
-                                "get_relative_bounding_box", method_id = 9u32
+                                "get_bounding_box", method_id = 9u32
                             ),
                         )
                         .await?;
@@ -935,7 +932,7 @@ It will silently error and not set the spatial parent if it is to a child of its
                         &mut gluon_data,
                     )?;
                     tracing::trace!(
-                        interface = "Spatial", method = "get_relative_transform", ?
+                        interface = "Spatial", method = "get_transform", ?
                         param_relative_to, "dispatching"
                     );
                     drop(gluon_data);
@@ -945,18 +942,18 @@ It will silently error and not set the spatial parent if it is to a child of its
                         return_callback,
                         |transform, gluon_out| {
                             tracing::trace!(
-                                interface = "Spatial", method = "get_relative_transform", ?
+                                interface = "Spatial", method = "get_transform", ?
                                 transform, "←"
                             );
                             transform.write_owned(gluon_out)?;
                             Ok(())
                         },
                     );
-                    self.get_relative_transform_oneway(ctx, param_relative_to, reply)
+                    self.get_transform_oneway(ctx, param_relative_to, reply)
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "Spatial", method =
-                                "get_relative_transform", method_id = 10u32
+                                "get_transform", method_id = 10u32
                             ),
                         )
                         .await?;
@@ -967,15 +964,15 @@ It will silently error and not set the spatial parent if it is to a child of its
                     )?;
                     let param_transform = gluon_ipc::Convertable::read(&mut gluon_data)?;
                     tracing::trace!(
-                        interface = "Spatial", method = "set_relative_transform", ?
+                        interface = "Spatial", method = "set_transform", ?
                         param_relative_to, ? param_transform, "dispatching"
                     );
                     drop(gluon_data);
-                    self.set_relative_transform(ctx, param_relative_to, param_transform)
+                    self.set_transform(ctx, param_relative_to, param_transform)
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "Spatial", method =
-                                "set_relative_transform", method_id = 11u32
+                                "set_transform", method_id = 11u32
                             ),
                         )
                         .await;
@@ -1104,7 +1101,7 @@ impl SpatialInterface {
         Ok(__ret_spatial)
     }
     ///Get the relative bounding box of a spatial object relative to another spatial.
-    pub async fn get_relative_bounding_box(
+    pub async fn get_bounding_box(
         &self,
         relative_to: impl Into<SpatialRef>,
         spatial: impl Into<SpatialRef>,
@@ -1112,8 +1109,8 @@ impl SpatialInterface {
         let relative_to: SpatialRef = relative_to.into();
         let spatial: SpatialRef = spatial.into();
         tracing::trace!(
-            interface = "SpatialInterface", method = "get_relative_bounding_box", ?
-            relative_to, ? spatial, "→"
+            interface = "SpatialInterface", method = "get_bounding_box", ? relative_to, ?
+            spatial, "→"
         );
         let mut gluon_builder = gluon_ipc::DataBuilder::new();
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
@@ -1125,13 +1122,13 @@ impl SpatialInterface {
         let mut reader = gluon_recv.recv().await?;
         let __ret_bounding_box = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
-            interface = "SpatialInterface", method = "get_relative_bounding_box", ?
+            interface = "SpatialInterface", method = "get_bounding_box", ?
             __ret_bounding_box, "←"
         );
         Ok(__ret_bounding_box)
     }
     ///Get the relative transform of a spatial object relative to another spatial.
-    pub async fn get_relative_transform(
+    pub async fn get_transform(
         &self,
         relative_to: impl Into<SpatialRef>,
         spatial: impl Into<SpatialRef>,
@@ -1139,8 +1136,8 @@ impl SpatialInterface {
         let relative_to: SpatialRef = relative_to.into();
         let spatial: SpatialRef = spatial.into();
         tracing::trace!(
-            interface = "SpatialInterface", method = "get_relative_transform", ?
-            relative_to, ? spatial, "→"
+            interface = "SpatialInterface", method = "get_transform", ? relative_to, ?
+            spatial, "→"
         );
         let mut gluon_builder = gluon_ipc::DataBuilder::new();
         let (mut gluon_recv, gluon_ret) = gluon_ipc::ReturnReceiver::new()?;
@@ -1152,8 +1149,8 @@ impl SpatialInterface {
         let mut reader = gluon_recv.recv().await?;
         let __ret_transform = gluon_ipc::Convertable::read(&mut reader)?;
         tracing::trace!(
-            interface = "SpatialInterface", method = "get_relative_transform", ?
-            __ret_transform, "←"
+            interface = "SpatialInterface", method = "get_transform", ? __ret_transform,
+            "←"
         );
         Ok(__ret_transform)
     }
@@ -1213,14 +1210,14 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         }
     }
     ///Get the relative bounding box of a spatial object relative to another spatial.
-    fn get_relative_bounding_box(
+    fn get_bounding_box(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
         spatial: SpatialRef,
     ) -> impl Future<Output = Result<BoundingBox, SpatialRefOpError>> + Send + Sync;
-    ///Dispatched instead of [`Self::get_relative_bounding_box`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_relative_bounding_box` and sends the result through `reply`. Override this method instead of `get_relative_bounding_box` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
-    fn get_relative_bounding_box_oneway(
+    ///Dispatched instead of [`Self::get_bounding_box`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_bounding_box` and sends the result through `reply`. Override this method instead of `get_bounding_box` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
+    fn get_bounding_box_oneway(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
@@ -1228,21 +1225,19 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         reply: gluon_ipc::ReplySender<Result<BoundingBox, SpatialRefOpError>>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
-            let bounding_box = self
-                .get_relative_bounding_box(_ctx, relative_to, spatial)
-                .await;
+            let bounding_box = self.get_bounding_box(_ctx, relative_to, spatial).await;
             reply.send(bounding_box)
         }
     }
     ///Get the relative transform of a spatial object relative to another spatial.
-    fn get_relative_transform(
+    fn get_transform(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
         spatial: SpatialRef,
     ) -> impl Future<Output = Result<Transform, SpatialRefOpError>> + Send + Sync;
-    ///Dispatched instead of [`Self::get_relative_transform`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_relative_transform` and sends the result through `reply`. Override this method instead of `get_relative_transform` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
-    fn get_relative_transform_oneway(
+    ///Dispatched instead of [`Self::get_transform`] so a slow reply doesn't hold up dispatch of the next transaction. The default implementation just awaits `get_transform` and sends the result through `reply`. Override this method instead of `get_transform` to defer the reply: stash `reply` (it's `Send + Sync + 'static`) somewhere else — a channel, a queue, another task — and return as soon as this method's future is done, without waiting for the reply to actually be sent.
+    fn get_transform_oneway(
         &self,
         _ctx: gluon_ipc::Context,
         relative_to: SpatialRef,
@@ -1250,9 +1245,7 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
         reply: gluon_ipc::ReplySender<Result<Transform, SpatialRefOpError>>,
     ) -> impl Future<Output = Result<(), gluon_ipc::SendError>> + Send + Sync {
         async move {
-            let transform = self
-                .get_relative_transform(_ctx, relative_to, spatial)
-                .await;
+            let transform = self.get_transform(_ctx, relative_to, spatial).await;
             reply.send(transform)
         }
     }
@@ -1302,9 +1295,8 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                     )?;
                     let param_spatial = gluon_ipc::Convertable::read(&mut gluon_data)?;
                     tracing::trace!(
-                        interface = "SpatialInterface", method =
-                        "get_relative_bounding_box", ? param_relative_to, ?
-                        param_spatial, "dispatching"
+                        interface = "SpatialInterface", method = "get_bounding_box", ?
+                        param_relative_to, ? param_spatial, "dispatching"
                     );
                     drop(gluon_data);
                     let reply: gluon_ipc::ReplySender<
@@ -1313,14 +1305,14 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                         return_callback,
                         |bounding_box, gluon_out| {
                             tracing::trace!(
-                                interface = "SpatialInterface", method =
-                                "get_relative_bounding_box", ? bounding_box, "←"
+                                interface = "SpatialInterface", method = "get_bounding_box",
+                                ? bounding_box, "←"
                             );
                             bounding_box.write_owned(gluon_out)?;
                             Ok(())
                         },
                     );
-                    self.get_relative_bounding_box_oneway(
+                    self.get_bounding_box_oneway(
                             ctx,
                             param_relative_to,
                             param_spatial,
@@ -1329,7 +1321,7 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "SpatialInterface", method =
-                                "get_relative_bounding_box", method_id = 9u32
+                                "get_bounding_box", method_id = 9u32
                             ),
                         )
                         .await?;
@@ -1341,9 +1333,8 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                     )?;
                     let param_spatial = gluon_ipc::Convertable::read(&mut gluon_data)?;
                     tracing::trace!(
-                        interface = "SpatialInterface", method =
-                        "get_relative_transform", ? param_relative_to, ? param_spatial,
-                        "dispatching"
+                        interface = "SpatialInterface", method = "get_transform", ?
+                        param_relative_to, ? param_spatial, "dispatching"
                     );
                     drop(gluon_data);
                     let reply: gluon_ipc::ReplySender<
@@ -1352,14 +1343,14 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                         return_callback,
                         |transform, gluon_out| {
                             tracing::trace!(
-                                interface = "SpatialInterface", method =
-                                "get_relative_transform", ? transform, "←"
+                                interface = "SpatialInterface", method = "get_transform", ?
+                                transform, "←"
                             );
                             transform.write_owned(gluon_out)?;
                             Ok(())
                         },
                     );
-                    self.get_relative_transform_oneway(
+                    self.get_transform_oneway(
                             ctx,
                             param_relative_to,
                             param_spatial,
@@ -1368,7 +1359,7 @@ pub trait SpatialInterfaceHandler: gluon_ipc::Handler + Send + Sync + 'static {
                         .instrument(
                             tracing::trace_span!(
                                 "dispatching", interface = "SpatialInterface", method =
-                                "get_relative_transform", method_id = 10u32
+                                "get_transform", method_id = 10u32
                             ),
                         )
                         .await?;

@@ -1,7 +1,4 @@
-use std::{collections::HashMap, sync::Arc, vec};
-
 use gluon_ipc::{Handler, RefExt};
-use parking_lot::Mutex;
 use stardust_xr_fusion::{
 	client::Client,
 	drawable::LinesExt,
@@ -16,6 +13,11 @@ use stardust_xr_fusion::{
 use stardust_xr_protocol::{
 	lines::{Line, LinePoint, Lines},
 	query::{InterfaceDependency, QueriedInterface},
+};
+use std::{
+	collections::HashMap,
+	sync::{Arc, Mutex},
+	vec,
 };
 use tokio::sync::broadcast::error::RecvError;
 use tracing::warn;
@@ -68,12 +70,13 @@ async fn main() {
 			Err(RecvError::Closed) => break,
 		}
 
-		let handler_spatials: Vec<SpatialRef> = handlers.lock().values().cloned().collect();
+		let handler_spatials: Vec<SpatialRef> =
+			handlers.lock().unwrap().values().cloned().collect();
 		let mut drawn_lines = Vec::new();
 		for handler_spatial in handler_spatials {
 			let Ok(Ok(transform)) = client
 				.spatial_interface()
-				.get_relative_transform(spatial_ref.clone(), handler_spatial)
+				.get_transform(spatial_ref.clone(), handler_spatial)
 				.await
 			else {
 				continue;
@@ -114,7 +117,7 @@ impl PointsQueryHandlerHandler for Querier {
 		_interfaces: Vec<QueriedInterface>,
 		_sample: FieldSample,
 	) {
-		self.handlers.lock().insert(obj, spatial);
+		self.handlers.lock().unwrap().insert(obj, spatial);
 	}
 
 	async fn interfaces_changed(
@@ -127,6 +130,6 @@ impl PointsQueryHandlerHandler for Querier {
 	async fn moved(&self, _ctx: gluon_ipc::Context, _obj: QueryableId, _sample: FieldSample) {}
 
 	async fn left(&self, _ctx: gluon_ipc::Context, obj: QueryableId) {
-		self.handlers.lock().remove(&obj);
+		self.handlers.lock().unwrap().remove(&obj);
 	}
 }
